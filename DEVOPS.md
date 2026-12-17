@@ -43,6 +43,12 @@ git push origin v0.3.0
 ```
 
 ## 5. Where to View Results on GitHub
-1. **CI/CD Runs & Artifacts:** Open your repo → **Actions** tab → click **Flutter CI/CD Pipeline** → download **`physio-assistant-debug-apk`**.
+1. **CI/CD Runs, Coverage & Artifacts:** Open your repo → **Actions** tab → click **Flutter CI/CD Pipeline** → check the **Flutter Test Coverage** summary, **DevSecOps Secret Scan (Gitleaks)**, and download **`physio-assistant-debug-apk`**.
 2. **Automated Release:** Open your repo → **Releases** (right sidebar) → verify **Physio Assistant v0.3.0** with `app-debug.apk` attached.
 3. **Dependabot:** Open **Insights → Dependency graph → Dependabot** to confirm weekly checks for `pub` and `github-actions`.
+
+## 6. Enable Branch Protection on `main` (Recommended, 1 Minute in GitHub UI)
+1. Go to your repo → **Settings → Branches → Add branch protection rule** (or **Rules → Rulesets → New branch ruleset**).
+2. Set branch name pattern to **`main`**.
+3. Check **Require a pull request before merging** and **Require status checks to pass before merging** → select **`Analyze, Test, Coverage & Build APK`** and **`DevSecOps Secret Scan (Gitleaks)`**.
+4. Click **Create / Save changes**.

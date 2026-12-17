@@ -15,7 +15,8 @@ An offline-first, bilingual (**English & Urdu**) Android physiotherapy assistant
 ## Mobile DevOps Pipeline
 This repository uses **GitHub Actions** (`.github/workflows/flutter_ci_cd.yml`) for lightweight, reproducible Mobile DevOps without external servers:
 
-* **Continuous Integration (CI):** Triggered on every `push` to `main`/`dev` and every `pull_request` to `main`. Runs `flutter pub get`, `flutter analyze --no-fatal-infos`, and `flutter test` (14 automated unit & SQLite FFI tests, no emulator required).
+* **Continuous Integration (CI) & Coverage:** Triggered on every `push` to `main`/`dev` and every `pull_request` to `main`. Runs `flutter pub get`, `flutter analyze --no-fatal-infos`, and `flutter test --coverage` (14 automated unit & SQLite FFI tests), publishing a line-coverage summary and `lcov.info` artifact.
+* **DevSecOps Secret Scanning:** Runs **Gitleaks** (`gitleaks/gitleaks-action@v2`) on every push and PR to block accidental leaks of API keys, passwords, or signing keystores.
 * **Continuous Delivery (CD):** Builds `app-debug.apk` on `ubuntu-latest` (Java 17 Zulu + stable Flutter) and uploads it as the downloadable `physio-assistant-debug-apk` workflow artifact.
 * **Branching Strategy (`main` / `dev`):** Active development happens on `dev` (or feature branches merged into `dev`); verified changes are promoted into `main` via Pull Requests using `.github/PULL_REQUEST_TEMPLATE.md`.
 * **Automated Releases:** Pushing a semantic version tag (`v*`, e.g., `v0.3.0`) triggers the gated `release` job (`permissions: contents: write`) to publish a GitHub Release with auto-generated release notes and the attached APK via `softprops/action-gh-release@v2`.

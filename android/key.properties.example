@@ -1,0 +1,7 @@
+# Android release signing template — DO NOT commit real `android/key.properties` or `*.jks` files.
+# Copy this file to `android/key.properties` locally (or inject via GitHub Actions Secrets).
+
+storePassword=REPLACE_WITH_KEYSTORE_PASSWORD
+keyPassword=REPLACE_WITH_KEY_PASSWORD
+keyAlias=upload
+storeFile=../upload-keystore.jks

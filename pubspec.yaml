@@ -1,0 +1,38 @@
+name: physio_assistant
+description: "Mobile-Based AI Physiotherapy Assistant (SRDS-aligned Android Flutter client)."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  cupertino_icons: ^1.0.8
+  sqflite: ^2.4.1
+  path: ^1.9.1
+  crypto: ^3.0.6
+
+  # Candidate SRDS packages to enable per milestone:
+  # Camera & permissions (FR-12): camera, permission_handler
+  # On-device CV & ML (Sec 11.3): tflite_flutter, google_mlkit_pose_detection, google_mlkit_face_mesh_detection
+  # Async WAV audio playback (FR-25): audioplayers
+  # PDF progress report & OS share (FR-31, FR-32): pdf, printing, share_plus
+  # Telehealth cloud & video (OD-05/06): firebase_core, cloud_firestore, agora_rtc_engine
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  sqflite_common_ffi: ^2.3.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/config/
+    - assets/audio/en/
+    - assets/audio/ur/
+    - assets/audio/pa/
+    - assets/models/

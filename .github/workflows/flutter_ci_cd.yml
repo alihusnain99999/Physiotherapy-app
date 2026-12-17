@@ -10,6 +10,11 @@ on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   secret_scan:
@@ -89,7 +94,12 @@ jobs:
           retention-days: 14
 
       - name: Build Android debug APK
-        run: flutter build apk --debug
+        run: |
+          flutter build apk --debug || (
+            echo "Transient Android SDK/NDK zip error detected — clearing partial download and retrying once..."
+            rm -rf "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/ndk" "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/.downloadIntermediates" "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/.temp"
+            flutter build apk --debug
+          )
 
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4

@@ -21,8 +21,9 @@ WORKDIR /app
 RUN flutter config --no-analytics
 
 # Copy dependency manifests first for efficient Docker layer caching
+# (Auto-upgrades Flutter stable if the base image lags behind pubspec Dart SDK)
 COPY pubspec.yaml pubspec.lock ./
-RUN flutter pub get
+RUN flutter --version && (flutter pub get || (flutter channel stable && flutter upgrade --force && flutter pub get))
 
 # -----------------------------------------------------------------------------
 # Stage 2: Analyze & Automated Unit/SQLite Test Runner

@@ -1,0 +1,55 @@
+name: Ansible Automation Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ansible_verify_and_audit:
+    name: Ansible Syntax Check & Environment Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Ansible
+        run: pip install --no-cache-dir ansible-core
+
+      - name: Verify Ansible version
+        run: ansible --version
+
+      - name: Syntax check all Ansible playbooks
+        working-directory: ansible
+        run: |
+          ansible-playbook --syntax-check playbooks/setup_env.yml
+          ansible-playbook --syntax-check playbooks/deploy_pipeline.yml
+
+      - name: Execute environment provisioning & compliance playbook
+        working-directory: ansible
+        run: ansible-playbook playbooks/setup_env.yml
+
+      - name: Display generated audit report
+        run: cat ansible/last_audit_report.txt
+
+      - name: Upload Ansible audit report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: physio-ansible-audit-report
+          path: ansible/last_audit_report.txt
+          retention-days: 14

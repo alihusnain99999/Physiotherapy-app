@@ -16,6 +16,7 @@
 build/
 coverage/
 docker-output/
+ansible/last_audit_report.txt
 
 # Host-specific Android paths & caches (Windows paths break Linux containers)
 android/local.properties

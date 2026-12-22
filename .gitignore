@@ -33,6 +33,7 @@ migrate_working_dir/
 /build/
 /coverage/
 /docker-output/
+ansible/last_audit_report.txt
 *.db
 
 # Symbolication related

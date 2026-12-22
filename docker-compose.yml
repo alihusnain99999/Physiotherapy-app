@@ -3,6 +3,7 @@
 # Quick commands:
 #   docker compose run --rm physio-test     -> Run flutter analyze + 14 tests
 #   docker compose run --rm physio-build    -> Build Android APK into ./docker-output
+#   docker compose run --rm physio-ansible  -> Run Ansible provisioning & compliance audit
 #   docker compose run --rm physio-shell    -> Open interactive Flutter Linux shell
 # =============================================================================
 
@@ -37,3 +38,13 @@ services:
     stdin_open: true
     tty: true
     command: ["/bin/bash"]
+
+  physio-ansible:
+    build:
+      context: .
+      dockerfile: ansible/Dockerfile.ansible
+    image: physio-assistant:ansible
+    container_name: physio-assistant-ansible
+    volumes:
+      - .:/workspace
+    working_dir: /workspace/ansible

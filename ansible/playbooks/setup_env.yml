@@ -1,0 +1,109 @@
+---
+# =============================================================================
+# Ansible Playbook 1: DevOps Environment Provisioning & Compliance Audit
+# Run locally (via Docker):  docker compose run --rm physio-ansible
+# Run natively (Linux/CI):   ansible-playbook playbooks/setup_env.yml
+# =============================================================================
+- name: Provision and audit Physiotherapy Assistant DevOps environment
+  hosts: local_build_nodes
+  gather_facts: true
+  vars_files:
+    - ../group_vars/all.yml
+
+  tasks:
+    - name: Display target project and toolchain configuration
+      ansible.builtin.debug:
+        msg:
+          - "App: {{ app_name }} ({{ app_id }}) {{ app_version }}"
+          - "Project Root: {{ project_root }}"
+          - "Host OS: {{ ansible_facts['distribution'] | default(ansible_facts['system']) }} {{ ansible_facts['distribution_version'] | default('') }}"
+          - "Target Android SDK: minSdk {{ android_min_sdk }} / targetSdk {{ android_target_sdk }} (Java {{ java_version }})"
+
+    - name: Ensure all required project and output directories exist (idempotent)
+      ansible.builtin.file:
+        path: "{{ project_root }}/{{ item }}"
+        state: directory
+      loop: "{{ required_project_dirs }}"
+
+    - name: Verify required project and DevOps files exist
+      ansible.builtin.stat:
+        path: "{{ project_root }}/{{ item }}"
+      loop: "{{ required_devops_files }}"
+      register: devops_file_stats
+
+    - name: Assert every required DevOps file is present
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+        fail_msg: "Missing required file: {{ item.item }}"
+        success_msg: "Verified present: {{ item.item }}"
+      loop: "{{ devops_file_stats.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Check .gitignore protects secrets and local databases
+      ansible.builtin.slurp:
+        src: "{{ project_root }}/.gitignore"
+      register: gitignore_raw
+
+    - name: Assert critical secret patterns are ignored by Git
+      ansible.builtin.assert:
+        that:
+          - "'.env' in (gitignore_raw.content | b64decode)"
+          - "'key.properties' in (gitignore_raw.content | b64decode)"
+          - "'*.jks' in (gitignore_raw.content | b64decode)"
+          - "'*.db' in (gitignore_raw.content | b64decode)"
+        fail_msg: ".gitignore is missing one or more required secret protection rules!"
+        success_msg: "Secret protection rules verified in .gitignore."
+
+    - name: Check available toolchain commands on host
+      ansible.builtin.command: "which {{ item }}"
+      loop:
+        - git
+        - python3
+        - flutter
+        - docker
+      register: tool_checks
+      changed_when: false
+      failed_when: false
+
+    - name: Verify no forbidden secret files are tracked in Git
+      ansible.builtin.command: "git -C {{ project_root | quote }} ls-files --error-unmatch {{ item }}"
+      loop: "{{ forbidden_tracked_secrets }}"
+      register: git_secret_checks
+      changed_when: false
+      failed_when: git_secret_checks.rc == 0
+
+    - name: Generate Ansible environment compliance report
+      ansible.builtin.copy:
+        dest: "{{ project_root }}/ansible/last_audit_report.txt"
+        mode: "0644"
+        content: |
+          === Ansible DevOps Environment Audit Report ===
+          Application : {{ app_name }} ({{ app_id }})
+          Version     : {{ app_version }}
+          Host OS     : {{ ansible_facts['distribution'] | default(ansible_facts['system']) }} {{ ansible_facts['distribution_version'] | default('') }}
+          Timestamp   : {{ ansible_facts['date_time']['iso8601'] }}
+
+          Verified Directories:
+          {% for d in required_project_dirs %}
+            [OK] {{ d }}
+          {% endfor %}
+
+          Verified DevOps Files:
+          {% for f in required_devops_files %}
+            [OK] {{ f }}
+          {% endfor %}
+
+          Toolchain Detection on Current Host:
+          {% for t in tool_checks.results %}
+            [{{ 'FOUND' if t.rc == 0 else 'NOT ON THIS HOST' }}] {{ t.item }}
+          {% endfor %}
+
+          Secret Hygiene:
+            [OK] .gitignore blocks .env, key.properties, *.jks, *.db
+            [OK] Zero forbidden secret files tracked in Git
+
+    - name: Print final Ansible audit status
+      ansible.builtin.debug:
+        msg: "Ansible environment provisioning & compliance audit PASSED! Report written to ansible/last_audit_report.txt"

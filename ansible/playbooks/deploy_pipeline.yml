@@ -1,0 +1,83 @@
+---
+# =============================================================================
+# Ansible Playbook 2: Automated Test & APK Build Orchestration
+# Usage examples:
+#   ansible-playbook playbooks/deploy_pipeline.yml
+#   ansible-playbook playbooks/deploy_pipeline.yml -e build_apk=true
+#   ansible-playbook playbooks/deploy_pipeline.yml -e use_docker=true
+# =============================================================================
+- name: Orchestrate Flutter analysis, testing, and Android APK build
+  hosts: local_build_nodes
+  gather_facts: true
+  vars_files:
+    - ../group_vars/all.yml
+  vars:
+    use_docker: false
+    build_apk: false
+
+  tasks:
+    - name: Run environment compliance check before pipeline execution
+      ansible.builtin.stat:
+        path: "{{ project_root }}/pubspec.yaml"
+      register: pubspec_check
+
+    - name: Ensure pubspec.yaml exists
+      ansible.builtin.assert:
+        that:
+          - pubspec_check.stat.exists
+        fail_msg: "pubspec.yaml not found in {{ project_root }}"
+
+    - name: Check if Flutter SDK is available on host
+      ansible.builtin.command: which flutter
+      register: flutter_bin
+      changed_when: false
+      failed_when: false
+
+    - name: Run Flutter pub get, static analysis, and unit tests (native host mode)
+      when: not (use_docker | bool) and flutter_bin.rc == 0
+      block:
+        - name: Install Flutter dependencies
+          ansible.builtin.command: flutter pub get
+          args:
+            chdir: "{{ project_root }}"
+          changed_when: false
+
+        - name: Run Flutter static analyzer
+          ansible.builtin.command: flutter analyze --no-fatal-infos
+          args:
+            chdir: "{{ project_root }}"
+          changed_when: false
+
+        - name: Run all automated Flutter & SQLite tests with coverage
+          ansible.builtin.command: flutter test --coverage
+          args:
+            chdir: "{{ project_root }}"
+          changed_when: false
+
+        - name: Build Android debug APK (when build_apk=true)
+          when: build_apk | bool
+          ansible.builtin.command: flutter build apk --debug
+          args:
+            chdir: "{{ project_root }}"
+          changed_when: true
+
+    - name: Orchestrate containerized test/build via Docker Compose (Docker mode)
+      when: use_docker | bool
+      block:
+        - name: Run containerized test suite via Docker Compose
+          ansible.builtin.command: "docker compose run --rm {{ docker_test_service }}"
+          args:
+            chdir: "{{ project_root }}"
+          changed_when: false
+
+        - name: Build Android APK inside Docker container (when build_apk=true)
+          when: build_apk | bool
+          ansible.builtin.command: "docker compose run --rm {{ docker_build_service }}"
+          args:
+            chdir: "{{ project_root }}"
+          changed_when: true
+
+    - name: Inform if neither Docker mode nor local Flutter SDK was active
+      when: not (use_docker | bool) and flutter_bin.rc != 0
+      ansible.builtin.debug:
+        msg: "Flutter SDK is not installed inside this lightweight Ansible container. Run with '-e use_docker=true' on a Docker host or execute on a Flutter/CI Linux runner."

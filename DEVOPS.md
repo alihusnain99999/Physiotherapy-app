@@ -57,11 +57,25 @@ docker compose run --rm physio-test
 # Build the Android debug APK inside Docker (saved to ./docker-output/physio-assistant-debug.apk)
 docker compose run --rm physio-build
 
+# Run Ansible environment provisioning & compliance audit (works directly on Windows via Docker!)
+docker compose run --rm physio-ansible
+
 # Open an interactive Linux shell inside the Flutter container
 docker compose run --rm physio-shell
 ```
 
-## 7. Enable Branch Protection on `main` (Recommended, 1 Minute in GitHub UI)
+## 7. Ansible Configuration Management & Automation
+Ansible control nodes run natively on Linux (GitHub Actions `ubuntu-latest`) or cleanly on Windows through our lightweight `physio-ansible` Docker container (`ansible/Dockerfile.ansible`):
+
+```powershell
+# Run Ansible setup & DevOps compliance audit playbook (generates ansible/last_audit_report.txt)
+docker compose run --rm physio-ansible
+
+# Syntax-check both Ansible playbooks
+docker compose run --rm physio-ansible ansible-playbook --syntax-check playbooks/setup_env.yml playbooks/deploy_pipeline.yml
+```
+
+## 8. Enable Branch Protection on `main` (Recommended, 1 Minute in GitHub UI)
 1. Go to your repo → **Settings → Branches → Add branch protection rule** (or **Rules → Rulesets → New branch ruleset**).
 2. Set branch name pattern to **`main`**.
 3. Check **Require a pull request before merging** and **Require status checks to pass before merging** → select **`Analyze, Test, Coverage & Build APK`** and **`DevSecOps Secret Scan (Gitleaks)`**.

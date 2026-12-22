@@ -1,0 +1,44 @@
+# Centralized Configuration Management variables (Single Source of Truth)
+app_name: "Mobile-Based AI Physiotherapy Assistant"
+app_id: "com.comsats.physio_assistant"
+app_version: "v0.3.0"
+project_root: "{{ lookup('env', 'PHYSIO_PROJECT_ROOT') | default((playbook_dir + '/../..') | realpath, true) }}"
+
+# Target Mobile Toolchain Baseline (SRDS Section 2.5 & CI/CD)
+flutter_channel: "stable"
+java_version: "17"
+android_min_sdk: 29
+android_target_sdk: 35
+android_build_tools: "35.0.0"
+
+# Directories ensured automatically by setup_env.yml (idempotent)
+required_project_dirs:
+  - "coverage"
+  - "docker-output"
+  - "assets/config"
+  - "assets/audio/en"
+  - "assets/audio/ur"
+  - "assets/audio/pa"
+  - "assets/models"
+
+# Core project & DevOps files verified automatically
+required_devops_files:
+  - "pubspec.yaml"
+  - "Dockerfile"
+  - "docker-compose.yml"
+  - ".dockerignore"
+  - ".env.example"
+  - "android/key.properties.example"
+  - ".github/workflows/flutter_ci_cd.yml"
+  - ".github/workflows/docker_ci.yml"
+  - ".github/workflows/ansible_ci.yml"
+
+# Secret files that must NEVER be tracked by Git
+forbidden_tracked_secrets:
+  - ".env"
+  - "android/key.properties"
+  - "google-services.json"
+
+# Docker Compose service names orchestrated by Ansible
+docker_test_service: "physio-test"
+docker_build_service: "physio-build"

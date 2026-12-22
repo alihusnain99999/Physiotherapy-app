@@ -5,15 +5,6 @@ on:
     branches:
       - main
       - dev
-    paths:
-      - "Dockerfile"
-      - "docker-compose.yml"
-      - ".dockerignore"
-      - "pubspec.yaml"
-      - "pubspec.lock"
-      - "lib/**"
-      - "test/**"
-      - ".github/workflows/docker_ci.yml"
   pull_request:
     branches:
       - main
@@ -35,7 +26,7 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build tester Docker image (with GHA cache)
+      - name: Build tester Docker image (Ubuntu 24.04 + Official Flutter Stable)
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -46,5 +37,5 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Run Flutter analyze & unit tests inside Docker container
+      - name: Run Flutter analyze & 14 unit/SQLite tests inside Docker container
         run: docker run --rm physio-assistant:test

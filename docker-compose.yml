@@ -1,0 +1,39 @@
+# =============================================================================
+# Mobile-Based AI Physiotherapy Assistant — Docker Compose
+# Quick commands:
+#   docker compose run --rm physio-test     -> Run flutter analyze + 14 tests
+#   docker compose run --rm physio-build    -> Build Android APK into ./docker-output
+#   docker compose run --rm physio-shell    -> Open interactive Flutter Linux shell
+# =============================================================================
+
+services:
+  physio-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: tester
+    image: physio-assistant:test
+    container_name: physio-assistant-test
+    volumes:
+      - ./coverage:/app/coverage
+
+  physio-build:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    image: physio-assistant:build
+    container_name: physio-assistant-build
+    volumes:
+      - ./docker-output:/output
+
+  physio-shell:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: tester
+    image: physio-assistant:test
+    container_name: physio-assistant-shell
+    stdin_open: true
+    tty: true
+    command: ["/bin/bash"]

@@ -1,0 +1,41 @@
+# Git & CI metadata
+.git/
+.gitignore
+.github/
+
+# IDE & editor files
+.idea/
+.vscode/
+*.iml
+
+# Flutter & Dart build artifacts (regenerated cleanly inside container)
+.dart_tool/
+.pub-cache/
+.pub/
+.flutter-plugins-dependencies
+build/
+coverage/
+docker-output/
+
+# Host-specific Android paths & caches (Windows paths break Linux containers)
+android/local.properties
+android/.gradle/
+android/app/debug/
+android/app/profile/
+android/app/release/
+
+# Local SQLite database dumps & secrets (never bake secrets into Docker images)
+*.db
+.env
+.env.*
+!.env.example
+key.properties
+android/key.properties
+*.jks
+*.keystore
+google-services.json
+
+# Viva/presentation documents not needed for app build/test
+*.pdf
+*.docx
+*.pptx

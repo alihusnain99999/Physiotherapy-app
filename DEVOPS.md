@@ -47,7 +47,21 @@ git push origin v0.3.0
 2. **Automated Release:** Open your repo → **Releases** (right sidebar) → verify **Physio Assistant v0.3.0** with `app-debug.apk` attached.
 3. **Dependabot:** Open **Insights → Dependency graph → Dependabot** to confirm weekly checks for `pub` and `github-actions`.
 
-## 6. Enable Branch Protection on `main` (Recommended, 1 Minute in GitHub UI)
+## 6. Docker Containerization Commands
+Make sure **Docker Desktop** is open and running (green whale icon in the Windows system tray), then run:
+
+```powershell
+# Run static analysis + all 14 unit & SQLite tests inside a Docker container
+docker compose run --rm physio-test
+
+# Build the Android debug APK inside Docker (saved to ./docker-output/physio-assistant-debug.apk)
+docker compose run --rm physio-build
+
+# Open an interactive Linux shell inside the Flutter container
+docker compose run --rm physio-shell
+```
+
+## 7. Enable Branch Protection on `main` (Recommended, 1 Minute in GitHub UI)
 1. Go to your repo → **Settings → Branches → Add branch protection rule** (or **Rules → Rulesets → New branch ruleset**).
 2. Set branch name pattern to **`main`**.
 3. Check **Require a pull request before merging** and **Require status checks to pass before merging** → select **`Analyze, Test, Coverage & Build APK`** and **`DevSecOps Secret Scan (Gitleaks)`**.
